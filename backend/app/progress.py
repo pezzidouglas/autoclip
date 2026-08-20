@@ -18,7 +18,12 @@ def _redis_client():
     if redis is None:
         return None
     try:
-        return redis.Redis.from_url(get_settings().redis_url, decode_responses=True)
+        return redis.Redis.from_url(
+            get_settings().redis_url,
+            decode_responses=True,
+            socket_connect_timeout=1,
+            socket_timeout=1,
+        )
     except Exception:
         return None
 

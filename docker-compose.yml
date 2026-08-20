@@ -35,6 +35,7 @@ services:
     command: celery -A app.worker.celery_app worker --loglevel=info --concurrency=1
     restart: unless-stopped
     environment:
+      C_FORCE_ROOT: "1"
       DATA_DIR: /data
       DATABASE_URL: sqlite:////data/autoclip.db
       REDIS_URL: redis://redis:6379/0
@@ -54,6 +55,8 @@ services:
     build:
       context: ./frontend
     restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "3000:80"
     depends_on:

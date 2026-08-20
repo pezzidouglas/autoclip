@@ -20,4 +20,8 @@ celery_app.conf.update(
     enable_utc=True,
     task_track_started=True,
     worker_hijack_root_logger=False,
+    broker_connection_retry_on_startup=True,
+    broker_transport_options={"socket_timeout": 5, "socket_connect_timeout": 2},
+    redis_socket_connect_timeout=2,
+    redis_socket_timeout=5,
 )
