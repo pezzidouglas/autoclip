@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import traceback
 import uuid
-from pathlib import Path
 
 from app.config import get_settings
 from app.db import init_db, session
@@ -192,16 +191,3 @@ def process_project(self, project_id: str) -> dict:  # noqa: ARG001
         return {"ok": False, "error": str(exc)}
     finally:
         db.close()
-
-
-def enqueue_project(project_id: str) -> None:
-    process_project.delay(project_id)
-
-
-def run_inline(project_id: str) -> dict:
-    """Used when Redis/Celery is unavailable (local fallback / tests)."""
-    return process_project.apply(args=(project_id,)).get()
-
-
-def source_path_for(project_id: str) -> Path:
-    return get_settings().resolve_data_dir() / "projects" / project_id / "source.mp4"

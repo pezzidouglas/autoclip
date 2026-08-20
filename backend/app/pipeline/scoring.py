@@ -137,7 +137,7 @@ def build_windows(
 
         chunk = utterances[start_idx : end_idx + 1]
         duration = chunk[-1].end - chunk[0].start
-        if duration < min_seconds * 0.75:
+        if duration < min_seconds * 0.75 and (utterances[-1].end - utterances[0].start) >= min_seconds:
             continue
 
         utterance_scores = [scored[i][0] for i in range(start_idx, end_idx + 1)]
@@ -161,6 +161,19 @@ def build_windows(
                 reasons=reasons,
                 title=heuristic_title(text),
                 hook=chunk[0].text[:180],
+            )
+        )
+    if not windows and utterances:
+        text = _window_text(utterances)
+        windows.append(
+            ScoredWindow(
+                start=utterances[0].start,
+                end=max(utterances[-1].end, utterances[0].start + 0.5),
+                text=text,
+                score=55.0,
+                reasons=["full-length source (short video)"],
+                title=heuristic_title(text) or "Full clip",
+                hook=utterances[0].text[:180],
             )
         )
     return windows
@@ -199,6 +212,18 @@ def fallback_even_windows(
     """When there is no speech text, still emit usable cut points."""
     if duration <= 0:
         return []
+    if duration < min_seconds:
+        return [
+            ScoredWindow(
+                start=0.0,
+                end=round(duration, 2),
+                text="",
+                score=50.0,
+                reasons=["full-length source (short video)"],
+                title="Full clip",
+                hook="",
+            )
+        ]
     clip_len = clamp(duration / max(1, max_clips), min_seconds, max_seconds)
     windows: list[ScoredWindow] = []
     start = 0.0

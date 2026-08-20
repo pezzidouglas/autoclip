@@ -97,3 +97,9 @@ def test_even_split_without_speech():
     assert len(windows) == 3
     assert windows[0].start == 0
     assert windows[-1].end <= 90
+
+
+def test_short_video_still_yields_one_window():
+    windows = fallback_even_windows(3.2, min_seconds=12, max_seconds=45, max_clips=4)
+    assert len(windows) == 1
+    assert windows[0].end == 3.2

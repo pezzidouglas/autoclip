@@ -15,6 +15,7 @@ class Base(DeclarativeBase):
 
 _engine: Engine | None = None
 SessionLocal: sessionmaker[Session] | None = None
+_initialized = False
 
 
 def get_engine() -> Engine:
@@ -37,14 +38,16 @@ def get_engine() -> Engine:
 
 
 def reset_engine() -> None:
-    global _engine, SessionLocal
+    global _engine, SessionLocal, _initialized
     if _engine is not None:
         _engine.dispose()
     _engine = None
     SessionLocal = None
+    _initialized = False
 
 
 def init_db() -> None:
+    global _initialized
     from app import models  # noqa: F401
 
     get_settings().resolve_data_dir()
@@ -53,9 +56,12 @@ def init_db() -> None:
     with engine.connect() as conn:
         conn.execute(text("SELECT 1"))
         conn.commit()
+    _initialized = True
 
 
 def session() -> Session:
+    if not _initialized:
+        init_db()
     get_engine()
     assert SessionLocal is not None
     return SessionLocal()
