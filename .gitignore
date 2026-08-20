@@ -8,6 +8,10 @@
 # Runtime data (footage stays on the machine, not in git)
 data/*
 !data/.gitkeep
+backend/data/
+*.db
+*.db-wal
+*.db-shm
 
 # Python
 .venv/
